@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Agenda 2027 — Club de Nutrición Herbalife</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            cream: '#FAF6EC',
+            ivory: '#FFFDF7',
+            forest: '#1E3F35',
+            herbal: '#7CC142',
+            gold: '#D4AF37',
+            terracotta: '#E46B2E',
+            drawer: '#1E2421'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF6EC;
+      color: #262A27;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Transición del menú lateral oscuro */
+    #sidebarDrawer {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #drawerBackdrop {
+      transition: opacity 0.25s ease;
+    }
+    /* Scrollbars discretos */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F0E9DC; }
+    ::-webkit-scrollbar-thumb { background: #C8BBA6; border-radius: 9999px; }
+    /* Borde postal aéreo para Vacaciones París 2027 */
+    .airmail-border {
+      background: repeating-linear-gradient(
+        -45deg,
+        #C83E37, #C83E37 12px,
+        #FAF6EC 12px, #FAF6EC 22px,
+        #1B2A4A 22px, #1B2A4A 34px,
+        #FAF6EC 34px, #FAF6EC 44px
+      );
+      padding: 6px;
+      border-radius: 1.5rem;
+    }
+    /* Libreta Física Azul 2027 */
+    .notebook2027-cover {
+      background: linear-gradient(145deg, #6EA5DB 0%, #4A7FB5 100%);
+      box-shadow: 0 18px 36px rgba(30, 58, 95, 0.22), inset 6px 0 14px rgba(0, 0, 0, 0.16);
+      border-radius: 1.5rem;
+      position: relative;
+    }
+    .notebook2027-spine {
+      position: absolute;
+      top: 0; bottom: 0; left: 14px;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.22);
+      box-shadow: 1px 0 0 rgba(0, 0, 0, 0.14);
+      pointer-events: none;
+    }
+    .notebook2027-page {
+      background-color: #FFFDF7;
+      background-image: linear-gradient(to bottom, transparent 27px, rgba(190, 178, 155, 0.2) 28px);
+      background-size: 100% 28px;
+    }
+    .nb-tab-btn {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+    .nb-tab-btn.active {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+      filter: brightness(1.06);
+    }
+    @media (min-width: 1024px) {
+      .nb-tab-btn.active { transform: translateX(6px); }
+    }
+    .funnel-bar {
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.15s ease;
+    }
+    .funnel-bar:hover { transform: scale(1.015); }
+    @media print {
+      header, #sidebarDrawer, #drawerBackdrop, .no-print { display: none !important; }
+      body { background: #FFFFFF !important; }
+      .print-card { box-shadow: none !important; border: 1px solid #CCC !important; }
+    }
+  </style>
+</head>
+<body class="bg-cream text-stone-800 min-h-screen overflow-x-hidden">
+
+  <!-- HIJOS DIRECTOS DE <body>: OVERLAY Y DRAWER LATERAL OSCURO -->
+  <div id="drawerBackdrop" class="fixed inset-0 bg-black/55 backdrop-blur-[2px] z-[9990] opacity-0 pointer-events-none"></div>
+  <aside id="sidebarDrawer" class="fixed top-0 left-0 h-full w-72 max-w-[85vw] bg-drawer text-stone-100 z-[9999] -translate-x-full flex flex-col shadow-2xl">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
+      <div>
+        <h2 class="text-base font-extrabold tracking-tight text-white">Mi Agenda <span class="text-herbal">2027</span></h2>
+        <p class="text-[11px] text-stone-400">Club de Nutrición Herbalife</p>
+      </div>
+      <button id="closeDrawerBtn" type="button" aria-label="Cerrar menú" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white font-bold">✕</button>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto px-3 py-3 space-y-1">
+      <button type="button" data-tab="hoy" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-left transition bg-herbal/20 text-herbal">
+        <span class="flex items-center gap-2.5">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+          <span>Hoy (Resumen)</span>
+        </span>
+        <span class="text-stone-400">›</span>
+      </button>
+
+      <button type="button" data-tab="libreta2027" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-left transition text-stone-200 hover:bg-white/10">
+        <span class="flex items-center gap-2.5">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Libreta 2027</span>
+        </span>
+        <span class="flex items-center gap-1.5"><span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-herbal text-drawer">NEW</span><span class="text-stone-400">›</span></span>
+      </button>
+
+      <button type="button" data-tab="embudo" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-left transition text-stone-200 hover:bg-white/10">
+        <span class="flex items-center gap-2.5">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          <span>Embudo + CRM</span>
+        </span>
+        <span class="flex items-center gap-1.5"><span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-herbal text-drawer">NEW</span><span class="text-stone-400">›</span></span>
+      </button>
+
+      <button type="button" data-tab="horario" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-left transition text-stone-200 hover:bg-white/10">
+        <span class="flex items-center gap-2.5">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Horario Club (Ext. 6–9)</span>
+        </span>
+        <span class="flex items-center gap-1.5"><span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-terracotta text-white">NEW</span><span class="text-stone-400">›</span></span>
+      </button>
+
+      <button type="button" data-tab="ejercicios" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-left transition text-stone-200 hover:bg-white/10">
+        <span class="flex items-center gap-2.5">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11"/><path d="M21 21l-1-1"/><path d="M3 3l1 1"/><path d="M18 22l4-4"/><path d="M2 6l4-4"/></svg>
+          <span>Ejercicios (11 Músculos)</span>
+        </span>
+        <span class="text-stone-400">›</span>
+      </button>
+
+      <button type="button" data-tab="vacaciones" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-left transition text-stone-200 hover:bg-white/10">
+        <span class="flex items-center gap-2.5">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.2-1.1.7l-1.2 2.6 6 3.5-3.5 3.5-2.5-.5-1.2 1.2 3.5 2 2 3.5 1.2-1.2-.5-2.5 3.5-3.5 3.5 6 2.6-1.2c.5-.2.8-.6.7-1.1z"/></svg>
+          <span>Vacaciones París 2027</span>
+        </span>
+        <span class="text-stone-400">›</span>
+      </button>
+
+      <button type="button" data-tab="ganancias" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-left transition text-stone-200 hover:bg-white/10">
+        <span class="flex items-center gap-2.5">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <span>Metas, Ganancias y 90D</span>
+        </span>
+        <span class="text-stone-400">›</span>
+      </button>
+
+      <button type="button" data-tab="miser" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-left transition text-stone-200 hover:bg-white/10">
+        <span class="flex items-center gap-2.5">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <span>Mi Ser &amp; Citas Futuras</span>
+        </span>
+        <span class="text-stone-400">›</span>
+      </button>
+
+      <button type="button" data-tab="basedatos" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-left transition text-stone-200 hover:bg-white/10">
+        <span class="flex items-center gap-2.5">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          <span>Calendario Anual / Excel</span>
+        </span>
+        <span class="text-stone-400">›</span>
+      </button>
+    </nav>
+
+    <div class="p-4 border-t border-white/10 text-[11px] text-stone-400">
+      <p class="font-semibold text-herbal">Guardado automático activo</p>
+      <p class="font-mono text-stone-300 text-[10px]">agenda_2027_maestra_v13</p>
+    </div>
+  </aside>
+
+  <!-- MODAL DE HORARIOS DE SOL -->
+  <div id="sunModal" class="fixed inset-0 bg-black/55 backdrop-blur-sm z-[9995] hidden items-center justify-center p-4">
+    <div class="bg-[#252A4E] text-white rounded-3xl p-5 w-full max-w-sm shadow-2xl border border-white/10">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <p class="text-xs uppercase tracking-wider text-indigo-200 font-semibold">Horarios de Sol</p>
+          <p id="sunLocationLabel" class="text-xs text-indigo-300">Tianguistenco de Galeana (19.18, -99.46)</p>
+        </div>
+        <button id="closeSunModal" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div class="flex items-baseline justify-between mb-2">
+        <div>
+          <span class="text-xs text-indigo-200">Amanecer</span>
+          <div id="sunModalRise" class="text-2xl font-extrabold text-[#FDB45C]">07:10</div>
+        </div>
+        <div class="text-right">
+          <span class="text-xs text-indigo-200">Atardecer</span>
+          <div id="sunModalSet" class="text-2xl font-extrabold text-orange-300">18:09</div>
+        </div>
+      </div>
+      <div class="flex justify-center my-2">
+        <svg width="260" height="90" viewBox="0 0 260 90">
+          <line x1="15" y1="68" x2="245" y2="68" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <path d="M 30 68 Q 130 -18 230 68" fill="none" stroke="#FDB45C" stroke-width="4" stroke-linecap="round"/>
+          <circle id="sunDot" cx="130" cy="25" r="7" fill="#FFE082" stroke="#FF9F43" stroke-width="2.5"/>
+        </svg>
+      </div>
+      <div class="flex items-center justify-between text-xs text-indigo-200 mb-3">
+        <span>Duración de luz:</span>
+        <span id="sunDuration" class="font-semibold text-white">10h 59m</span>
+      </div>
+      <div class="border-t border-white/10 pt-3 space-y-2">
+        <button id="btnSunGps" type="button" class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold">Usar mi ubicación (GPS)</button>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="text-[11px] text-indigo-200">Manual Amanecer
+            <input id="manualRiseInput" type="time" value="07:10" class="mt-1 w-full rounded-lg bg-white/10 border border-white/20 px-2 py-1 text-white text-xs"/>
+          </label>
+          <label class="text-[11px] text-indigo-200">Manual Atardecer
+            <input id="manualSetInput" type="time" value="18:09" class="mt-1 w-full rounded-lg bg-white/10 border border-white/20 px-2 py-1 text-white text-xs"/>
+          </label>
+        </div>
+        <button id="btnSaveManualSun" type="button" class="w-full py-2 rounded-xl bg-[#FDB45C] text-drawer font-bold text-xs hover:opacity-90">Guardar ajuste manual</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BARRA SUPERIOR FIJA COMPACTA (NUNCA SE RECORTA EN ANDROID) -->
+  <header class="sticky top-0 z-50 bg-ivory/95 backdrop-blur border-b border-[#E8DFCE] px-3 py-2.5 flex items-center justify-between gap-2 shadow-sm">
+    <div class="flex items-center gap-2 min-w-0">
+      <button id="menuToggleBtn" type="button" aria-label="Abrir menú" class="w-10 h-10 shrink-0 rounded-xl bg-forest text-white flex items-center justify-center shadow hover:opacity-90 active:scale-95 transition">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <h1 class="text-sm sm:text-base font-extrabold text-forest leading-tight truncate">Mi Agenda</h1>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="openSunBtn" type="button" class="px-2.5 py-1.5 rounded-full bg-[#252A4E] text-white text-[11px] font-semibold flex items-center gap-1 shadow-sm hover:opacity-95">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FDB45C" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v3M4.9 10.9l2.1 2.1M19.1 10.9l-2.1 2.1M2 18h20M16 18a4 4 0 0 0-8 0"/></svg>
+        <span id="headerSunText">07:10</span>
+      </button>
+      <button id="headerConsumosBtn" type="button" class="px-2.5 py-1.5 rounded-full bg-herbal/20 border border-herbal/50 text-forest text-[11px] font-bold flex items-center gap-1">
+        <span>🥤</span>
+        <span id="headerConsumosText">12/50</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="max-w-6xl mx-auto px-3 sm:px-5 py-4 pb-16 space-y-5">
+    <div id="toastMsg" class="fixed bottom-4 right-4 z-[9998] hidden bg-drawer text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow-xl border border-herbal/40"></div>
+
+    <!-- ==================== 1. HOY (RESUMEN) ==================== -->
+    <section id="tab-hoy" class="tab-section space-y-5">
+      <div class="bg-gradient-to-r from-forest to-[#2B664F] text-white rounded-3xl p-5 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <p class="text-[11px] uppercase tracking-widest text-gold font-bold">Premisa Principal 2027</p>
+          <button type="button" onclick="switchTab('horario')" class="px-2.5 py-1 rounded-full bg-terracotta/90 hover:bg-terracotta text-white text-[10px] font-extrabold tracking-wide shadow">
+            Club L–S · Ext. 6:00–9:00 PM
+          </button>
+        </div>
+        <p class="text-base sm:text-lg font-bold leading-snug">«Si soy la persona correcta, es cuestión de tiempo (1 a 3 años) lograr todo lo que deseo.»</p>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <button type="button" onclick="switchTab('libreta2027')" class="px-3.5 py-1.5 rounded-xl bg-herbal text-drawer text-xs font-extrabold hover:opacity-90">Abrir Libreta 2027</button>
+          <button type="button" onclick="switchTab('embudo')" class="px-3.5 py-1.5 rounded-xl bg-white/15 text-white text-xs font-bold hover:bg-white/25">Embudo + CRM →</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="md:col-span-2 bg-ivory rounded-3xl p-4 border border-[#E8DFCE] shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-extrabold text-forest">Mi Collage de Visión</h2>
+              <p class="text-xs text-stone-500">Se comprime automáticamente en memoria separada (v13).</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="toggleFitBtn" type="button" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-700">Llenar marco</button>
+              <label class="px-3 py-1.5 rounded-xl bg-forest hover:opacity-90 text-white text-xs font-semibold cursor-pointer">
+                Subir foto
+                <input id="collageInput" type="file" accept="image/*" class="hidden" />
+              </label>
+            </div>
+          </div>
+          <div class="w-full h-56 sm:h-64 rounded-2xl bg-[#F3ECE0] border border-dashed border-[#D4C7B0] overflow-hidden flex items-center justify-center relative">
+            <img id="collageImg" alt="Mi Collage de Visión" class="w-full h-full object-contain hidden" />
+            <div id="collagePlaceholder" class="text-center p-4">
+              <svg class="mx-auto mb-2 text-forest/40" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+              <p class="text-xs font-medium text-stone-500">Toca «Subir foto» para colocar tu collage de metas 2027.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-ivory rounded-3xl p-4 border border-[#E8DFCE] shadow-sm flex flex-col items-center justify-center text-center">
+          <h3 class="text-sm font-bold text-forest mb-2">Progreso de «Mi Ser» Hoy</h3>
+          <div class="relative w-32 h-32 flex items-center justify-center">
+            <svg width="128" height="128" viewBox="0 0 120 120" class="-rotate-90">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#EFE7D8" stroke-width="12"/>
+              <circle id="progressRingCircle" cx="60" cy="60" r="50" fill="none" stroke="#7CC142" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="progressRingPct" class="text-2xl font-extrabold text-forest">0%</span>
+              <span id="progressRingSub" class="text-[10px] text-stone-500 font-medium">0 / 0 hechos</span>
+            </div>
+          </div>
+          <p class="text-xs text-stone-500 mt-3">Cada hábito cumplido te acerca a diciembre 2027.</p>
+        </div>
+      </div>
+
+      <!-- KPIs rápidos -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="hoyKpiCards"></div>
+
+      <!-- Hábitos diarios -->
+      <div class="bg-ivory rounded-3xl p-4 sm:p-5 border border-[#E8DFCE] shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-extrabold text-forest">Hábitos Diarios de Hoy</h3>
+          <button type="button" onclick="switchTab('miser')" class="text-xs font-bold text-forest hover:underline">Editar en Mi Ser →</button>
+        </div>
+        <div id="hoyHabitsQuick" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. LIBRETA 2027 (CALENDARIO + DIARIO) ==================== -->
+    <section id="tab-libreta2027" class="tab-section hidden space-y-4">
+      <div class="notebook2027-cover p-3 sm:p-5 lg:pr-12 print-card">
+        <div class="notebook2027-spine hidden sm:block"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pl-2 sm:pl-5 pb-3 text-white">
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.22em] font-bold text-white/80">Schedule Notebook</p>
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">2027 — Libreta de Calendario y Diario</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <button id="nbApplyExtBtn" type="button" class="px-3 py-1.5 rounded-xl bg-terracotta hover:opacity-90 text-white text-xs font-extrabold shadow">🌙 Aplicar Horario Extendido (L–S 6–9 PM)</button>
+            <button id="nb2027GoTodayBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-bold">Ir a Ene 2027</button>
+            <button onclick="window.print()" type="button" class="px-3 py-1.5 rounded-xl bg-drawer hover:bg-black text-white text-xs font-bold shadow">🖨️ Imprimir</button>
+          </div>
+        </div>
+        <div class="relative flex flex-col lg:flex-row gap-3 pl-0 sm:pl-4">
+          <div id="nb2027TabsMobile" class="flex lg:hidden gap-1.5 overflow-x-auto pb-1 no-print"></div>
+          <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 bg-ivory rounded-2xl p-3 sm:p-5 shadow-inner border border-amber-900/10">
+            <div class="lg:col-span-5 flex flex-col justify-between bg-ivory rounded-xl p-3 border border-[#E6DEC8]">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <div>
+                    <p id="nb2027MonthLabel" class="text-lg font-extrabold text-[#1E3A5F]">Enero 2027</p>
+                    <p id="nb2027MonthStats" class="text-[11px] font-semibold text-stone-500">0 días con actividad</p>
+                  </div>
+                  <div class="flex items-center gap-1 no-print">
+                    <button id="nb2027PrevMonth" type="button" class="w-8 h-8 rounded-lg bg-[#EFE7D8] hover:bg-[#E0D4BD] text-[#1E3A5F] font-extrabold text-sm">‹</button>
+                    <button id="nb2027NextMonth" type="button" class="w-8 h-8 rounded-lg bg-[#EFE7D8] hover:bg-[#E0D4BD] text-[#1E3A5F] font-extrabold text-sm">›</button>
+                  </div>
+                </div>
+                <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-extrabold text-stone-400 uppercase mb-1.5">
+                  <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+                </div>
+                <div id="nb2027CalendarGrid" class="grid grid-cols-7 gap-1 text-center"></div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-dashed border-[#DFD5C0] flex items-center justify-between text-[11px] text-stone-500">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-herbal inline-block"></span> Día con notas / citas</span>
+                <span class="font-semibold text-[#1E3A5F]">2027</span>
+              </div>
+            </div>
+            <div class="lg:col-span-7 notebook2027-page rounded-xl p-3 sm:p-4 border border-[#E6DEC8] space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#D8CEBC]">
+                <div>
+                  <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#4A7FB5]">Hoja del Diario</p>
+                  <h3 id="nb2027SelectedDateLabel" class="text-base sm:text-lg font-extrabold text-stone-800">Viernes 1 de enero, 2027</h3>
+                </div>
+                <div class="flex items-center gap-1 bg-white/90 px-2 py-1 rounded-full border border-[#E0D6C3]" id="nb2027MoodGroup"></div>
+              </div>
+              <div class="bg-white/80 rounded-xl p-3 border border-[#E8DFCE]">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-forest mb-2">3 Prioridades del Día</p>
+                <div id="nb2027Priorities" class="space-y-1.5"></div>
+              </div>
+              <div class="bg-white/85 rounded-xl p-3 border border-[#E8DFCE]">
+                <div class="flex items-center justify-between mb-2">
+                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#1E3A5F]">Horario (5:00 AM – 11:00 PM)</p>
+                  <span class="text-[10px] text-stone-400 font-medium">:00 / :30</span>
+                </div>
+                <div id="nb2027HourlyList" class="divide-y divide-[#EFE8DA] max-h-[380px] overflow-y-auto pr-1"></div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="bg-white/80 rounded-xl p-3 border border-[#E8DFCE]">
+                  <label class="text-[11px] font-extrabold uppercase tracking-wider text-[#1E3A5F]">Notas y Seguimientos</label>
+                  <textarea id="nb2027Notas" rows="3" placeholder="Acuerdos, llamadas, ideas..." class="mt-1 w-full bg-transparent text-xs focus:outline-none resize-none"></textarea>
+                </div>
+                <div class="bg-white/80 rounded-xl p-3 border border-[#E8DFCE]">
+                  <label class="text-[11px] font-extrabold uppercase tracking-wider text-[#8A6518]">Gratitud del Día</label>
+                  <textarea id="nb2027Gratitud" rows="3" placeholder="Hoy agradezco por..." class="mt-1 w-full bg-transparent text-xs focus:outline-none resize-none"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="nb2027TabsDesktop" class="hidden lg:flex flex-col justify-between gap-1 -mr-12 w-12 py-1 no-print"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. EMBUDO BILL BRITT + CRM ==================== -->
+    <section id="tab-embudo" class="tab-section hidden space-y-5">
+      <div class="bg-ivory rounded-3xl p-4 sm:p-5 border border-[#E8DFCE] shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-forest">Pronóstico de Actividad Diaria</h2>
+            <p class="text-xs text-stone-500">Se calcula en vivo a partir del rango de fechas seleccionado en tu CRM.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="exportCrmAllBtn" type="button" class="px-3 py-1.5 rounded-xl bg-forest text-white text-xs font-bold hover:opacity-90">📊 Exportar Todos (.csv)</button>
+            <button id="exportCrmFilteredBtn" type="button" class="px-3 py-1.5 rounded-xl bg-gold text-drawer text-xs font-bold hover:opacity-90">Exportar Filtrados (.csv)</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+          <div class="bg-cream p-3 rounded-2xl border border-[#E8DFCE]"><p class="text-[11px] text-stone-500 font-semibold">Contactos / Propuestas</p><p id="pronInvTotal" class="text-xl font-extrabold text-forest">0</p></div>
+          <div class="bg-cream p-3 rounded-2xl border border-[#E8DFCE]"><p class="text-[11px] text-stone-500 font-semibold">Inscritos / Consumidores</p><p id="pronInscTotal" class="text-xl font-extrabold text-herbal">0</p></div>
+          <div class="bg-cream p-3 rounded-2xl border border-[#E8DFCE]"><p class="text-[11px] text-stone-500 font-semibold">Tasa de Cierre</p><p id="pronRatio" class="text-xl font-extrabold text-terracotta">0%</p></div>
+          <div class="bg-cream p-3 rounded-2xl border border-[#E8DFCE]"><p class="text-[11px] text-stone-500 font-semibold">Serios / Mayoristas</p><p id="pronSeriosTotal" class="text-xl font-extrabold text-[#8A6518]">0</p></div>
+        </div>
+        <p class="text-xs text-stone-700 bg-herbal/15 border border-herbal/30 rounded-xl px-3 py-2">
+          Fórmula de promedios: Según tu filtro actual necesitas contactar aprox. <strong id="pronNeeded">4.0</strong> personas para lograr <strong>1 nuevo inscrito</strong>.
+        </p>
+      </div>
+
+      <div class="bg-ivory rounded-3xl p-4 sm:p-5 border border-[#E8DFCE] shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-extrabold text-forest">Filtros Dinámicos del Embudo (Fecha y Canal)</h3>
+          <button id="clearStageFilterBtn" type="button" class="hidden text-xs font-bold text-terracotta hover:underline">✕ Quitar filtro de etapa</button>
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="rangePills">
+          <button type="button" data-range="hoy" class="range-pill px-3 py-1.5 rounded-full text-xs font-bold border border-[#D8CEBC] bg-white text-stone-700">Hoy</button>
+          <button type="button" data-range="semana" class="range-pill px-3 py-1.5 rounded-full text-xs font-bold border border-[#D8CEBC] bg-white text-stone-700">Esta semana</button>
+          <button type="button" data-range="mes" class="range-pill px-3 py-1.5 rounded-full text-xs font-bold border border-[#D8CEBC] bg-white text-stone-700">Este mes</button>
+          <button type="button" data-range="trimestre" class="range-pill px-3 py-1.5 rounded-full text-xs font-bold border border-[#D8CEBC] bg-white text-stone-700">Este trimestre</button>
+          <button type="button" data-range="todo" class="range-pill px-3 py-1.5 rounded-full text-xs font-bold border border-forest bg-forest text-white">Todo el histórico</button>
+          <button type="button" data-range="custom" class="range-pill px-3 py-1.5 rounded-full text-xs font-bold border border-[#D8CEBC] bg-white text-stone-700">Personalizado</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+          <label class="text-[11px] font-bold text-stone-500">Desde <input id="filterFromDate" type="date" class="mt-1 w-full rounded-xl border border-[#D8CEBC] bg-white px-3 py-1.5 text-xs font-semibold"/></label>
+          <label class="text-[11px] font-bold text-stone-500">Hasta <input id="filterToDate" type="date" class="mt-1 w-full rounded-xl border border-[#D8CEBC] bg-white px-3 py-1.5 text-xs font-semibold"/></label>
+          <label class="text-[11px] font-bold text-stone-500">Origen / Canal
+            <select id="filterOrigin" class="mt-1 w-full rounded-xl border border-[#D8CEBC] bg-white px-3 py-1.5 text-xs font-semibold">
+              <option value="Todos">Todos los orígenes</option>
+              <option value="Club de Nutrición">Club de Nutrición</option>
+              <option value="Redes Sociales">Redes Sociales</option>
+              <option value="Referido">Referido</option>
+              <option value="Invitación Directa">Invitación Directa</option>
+              <option value="Evento / Reto">Evento / Reto</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="bg-ivory rounded-3xl p-4 sm:p-5 border border-[#E8DFCE] shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="text-base font-extrabold text-forest">Embudo Visual Bill Britt (5 niveles)</h3>
+          <span id="funnelActiveRangeLabel" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-cream border border-[#E8DFCE] text-forest">Todo el histórico</span>
+        </div>
+        <div id="dynamicFunnelBars" class="space-y-2.5 flex flex-col items-center"></div>
+      </div>
+
+      <div class="bg-ivory rounded-3xl p-4 sm:p-5 border border-[#E8DFCE] shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 id="crmFormTitle" class="text-base font-extrabold text-forest">Agregar Prospecto al CRM</h3>
+          <button id="cancelEditBtn" type="button" class="hidden text-xs font-bold text-terracotta hover:underline">Cancelar edición</button>
+        </div>
+        <form id="crmForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <input type="hidden" id="crmEditId" value="" />
+          <label class="text-[11px] font-bold text-stone-600">Nombre completo * <input id="crmNombre" type="text" required placeholder="Ej. María López" class="mt-1 w-full rounded-xl border border-[#D8CEBC] bg-white px-3 py-2 text-xs"/></label>
+          <label class="text-[11px] font-bold text-stone-600">Teléfono / WhatsApp <input id="crmWhatsapp" type="tel" placeholder="7221234567" class="mt-1 w-full rounded-xl border border-[#D8CEBC] bg-white px-3 py-2 text-xs"/></label>
+          <label class="text-[11px] font-bold text-stone-600">Fecha de contacto <input id="crmFecha" type="date" class="mt-1 w-full rounded-xl border border-[#D8CEBC] bg-white px-3 py-2 text-xs"/></label>
+          <label class="text-[11px] font-bold text-stone-600">Próximo seguimiento <input id="crmSeguimiento" type="date" class="mt-1 w-full rounded-xl border border-[#D8CEBC] bg-white px-3 py-2 text-xs"/></label>
+          <label class="text-[11px] font-bold text-stone-600">Origen
+            <select id="crmOrigen" class="mt-1 w-full rounded-xl border border-[#D8CEBC] bg-white px-3 py-2 text-xs">
+              <option value="Club de Nutrición">Club de Nutrición</option>
+              <option value="Redes Sociales">Redes Sociales</option>
+              <option value="Referido">Referido</option>
+              <option value="Invitación Directa">Invitación Directa</option>
+              <option value="Evento / Reto">Evento / Reto</option>
+            </select>
+          </label>
+          <label class="text-[11px] font-bold text-stone-600">Red social <input id="crmRed" type="text" placeholder="@usuario / FB" class="mt-1 w-full rounded-xl border border-[#D8CEBC] bg-white px-3 py-2 text-xs"/></label>
+          <label class="text-[11px] font-bold text-stone-600">Etapa
+            <select id="crmEtapa" class="mt-1 w-full rounded-xl border border-[#D8CEBC] bg-white px-3 py-2 text-xs">
+              <option value="contactado">1. Contactado / Propuesta</option>
+              <option value="no_seguimiento">2. Dijo NO / Seguimiento</option>
+              <option value="inscrito">3. Inscrito / Consumidor</option>
+              <option value="activo">4. Hizo algo / Distribuidor</option>
+              <option value="serio">5. Persona seria</option>
+              <option value="mayorista">5. Mayorista</option>
+            </select>
+          </label>
+          <label class="text-[11px] font-bold text-stone-600">Notas <input id="crmNotas" type="text" placeholder="Interés, producto..." class="mt-1 w-full rounded-xl border border-[#D8CEBC] bg-white px-3 py-2 text-xs"/></label>
+          <div class="sm:col-span-2 lg:col-span-4 flex justify-end"><button id="crmSubmitBtn" type="submit" class="px-5 py-2 rounded-xl bg-forest text-white text-xs font-extrabold hover:opacity-90 shadow">Guardar Prospecto</button></div>
+        </form>
+      </div>
+
+      <div class="bg-ivory rounded-3xl p-4 sm:p-5 border border-[#E8DFCE] shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-extrabold text-forest">Base de Datos CRM (<span id="crmCountLabel">0</span>)</h3>
+          <input id="crmSearch" type="search" placeholder="Buscar nombre, WhatsApp..." class="w-full sm:w-64 rounded-xl border border-[#D8CEBC] bg-white px-3 py-1.5 text-xs"/>
+        </div>
+        <div class="overflow-x-auto rounded-2xl border border-[#E8DFCE]">
+          <table class="w-full text-xs text-left bg-white min-w-[820px]">
+            <thead class="bg-forest text-white">
+              <tr><th class="px-3 py-2.5">Fecha</th><th class="px-3 py-2.5">Nombre / Red</th><th class="px-3 py-2.5">WhatsApp</th><th class="px-3 py-2.5">Origen</th><th class="px-3 py-2.5">Etapa</th><th class="px-3 py-2.5">Próx. Seg.</th><th class="px-3 py-2.5">Notas</th><th class="px-3 py-2.5 text-right">Acciones</th></tr>
+            </thead>
+            <tbody id="crmTableBody" class="divide-y divide-[#F0E8DA]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. HORARIO CLUB (EXT. L–S 6:00–9:00 PM) ==================== -->
+    <section id="tab-horario" class="tab-section hidden space-y-5">
+      <div class="bg-ivory rounded-3xl p-4 sm:p-5 border-2 border-terracotta/40 shadow-md print-card space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-terracotta text-white text-[10px] font-extrabold uppercase tracking-wider mb-1">Turno Extendido Lunes a Sábado</span>
+            <h2 class="text-xl font-extrabold text-forest">Horario Extendido del Club (6:00 PM – 9:00 PM)</h2>
+            <p class="text-xs text-stone-500">Editable por media hora y por día (L–S), con checklist diario de cumplimiento.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 no-print">
+            <button id="hcApplyExtBtn" type="button" class="px-3.5 py-2 rounded-xl bg-terracotta hover:opacity-90 text-white text-xs font-extrabold shadow">🌙 Aplicar Horario Extendido (L–S 6–9 PM)</button>
+            <button onclick="window.print()" type="button" class="px-3.5 py-2 rounded-xl bg-forest text-white text-xs font-bold">🖨️ Imprimir</button>
+          </div>
+        </div>
+
+        <!-- Selector de Día L–S -->
+        <div class="flex flex-wrap gap-1.5 no-print" id="extDayTabs"></div>
+
+        <!-- Tabla Editable del Turno Extendido (18:00 a 21:00) -->
+        <div class="overflow-x-auto rounded-2xl border border-terracotta/30">
+          <table class="w-full text-xs text-left bg-white min-w-[520px]">
+            <thead class="bg-terracotta text-white">
+              <tr>
+                <th class="px-3 py-2.5 w-12 text-center">Hecho</th>
+                <th class="px-3 py-2.5 w-24">Hora</th>
+                <th class="px-3 py-2.5">Actividad editable (<span id="extDayLabel">Lunes</span>)</th>
+              </tr>
+            </thead>
+            <tbody id="extScheduleBody" class="divide-y divide-orange-100"></tbody>
+          </table>
+        </div>
+        <div class="flex justify-end no-print">
+          <button id="resetExtDayBtn" type="button" class="text-xs font-bold text-terracotta hover:underline">Restaurar textos pre-cargados de este día</button>
+        </div>
+      </div>
+
+      <!-- Turno Regular + Regla 80/20 -->
+      <div class="bg-ivory rounded-3xl p-4 sm:p-5 border border-[#E8DFCE] shadow-sm print-card space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-forest">Turno Regular Operativo (L–S)</h3>
+          <span class="px-3 py-1 rounded-full bg-herbal/20 text-forest text-xs font-bold">Regla 80 / 20</span>
+        </div>
+        <div class="overflow-x-auto rounded-2xl border border-[#E8DFCE]">
+          <table class="w-full text-xs text-left bg-white">
+            <thead class="bg-forest text-white"><tr><th class="px-4 py-2.5">Horario</th><th class="px-4 py-2.5">Actividad</th></tr></thead>
+            <tbody class="divide-y divide-[#F0E8DA]">
+              <tr><td class="px-4 py-2.5 font-bold text-forest">5:30 – 6:00 AM</td><td class="px-4 py-2.5">Ejercicio (30 min) + producto Herbalife®</td></tr>
+              <tr><td class="px-4 py-2.5 font-bold text-forest">6:00 – 6:30 AM</td><td class="px-4 py-2.5">Apertura, limpieza y preparación</td></tr>
+              <tr><td class="px-4 py-2.5 font-bold text-forest">6:30 – 9:30 AM</td><td class="px-4 py-2.5">Hora pico matutina</td></tr>
+              <tr><td class="px-4 py-2.5 font-bold text-forest">9:30 – 10:30 AM</td><td class="px-4 py-2.5">Prospección y redes sociales (10×4×1)</td></tr>
+              <tr><td class="px-4 py-2.5 font-bold text-forest">10:30 – 12:30 PM</td><td class="px-4 py-2.5">Atención + seguimiento de clientes</td></tr>
+              <tr><td class="px-4 py-2.5 font-bold text-forest">12:30 – 2:30 PM</td><td class="px-4 py-2.5">Cierre matutino y oportunidad de negocio</td></tr>
+              <tr><td class="px-4 py-2.5 font-bold text-forest">3:30 – 4:00 PM</td><td class="px-4 py-2.5">Lectura diaria (10 páginas / 25 min)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. EJERCICIOS (11 MÚSCULOS) ==================== -->
+    <section id="tab-ejercicios" class="tab-section hidden space-y-5">
+      <div class="bg-ivory rounded-3xl p-4 sm:p-5 border border-[#E8DFCE] shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-forest">Los 11 Grupos Musculares</h2>
+            <p class="text-xs text-stone-500">Marca cada grupo para iluminar el diagrama frontal y posterior.</p>
+          </div>
+          <button id="resetMusclesBtn" type="button" class="text-xs font-semibold text-terracotta hover:underline">Reiniciar semana</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
+          <div class="flex justify-center bg-cream rounded-2xl p-4 border border-[#E8DFCE]">
+            <svg width="260" height="260" viewBox="0 0 260 260">
+              <text x="65" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#1E3F35">FRONTAL</text>
+              <circle cx="65" cy="40" r="14" fill="#E3D9C6"/>
+              <circle id="svg-hombros" cx="40" cy="68" r="10" fill="#D5CCB8" class="cursor-pointer"/>
+              <circle cx="90" cy="68" r="10" fill="#D5CCB8" class="muscle-svg-hombros cursor-pointer"/>
+              <rect id="svg-pecho" x="48" y="60" width="34" height="22" rx="6" fill="#D5CCB8" class="cursor-pointer"/>
+              <rect id="svg-abdomen" x="51" y="86" width="28" height="36" rx="5" fill="#D5CCB8" class="cursor-pointer"/>
+              <rect id="svg-biceps" x="30" y="78" width="12" height="26" rx="5" fill="#D5CCB8" class="cursor-pointer"/>
+              <rect x="88" y="78" width="12" height="26" rx="5" fill="#D5CCB8" class="muscle-svg-biceps cursor-pointer"/>
+              <rect id="svg-antebrazos" x="28" y="108" width="10" height="26" rx="4" fill="#D5CCB8" class="cursor-pointer"/>
+              <rect x="92" y="108" width="10" height="26" rx="4" fill="#D5CCB8" class="muscle-svg-antebrazos cursor-pointer"/>
+              <rect id="svg-cuadriceps" x="47" y="128" width="15" height="48" rx="6" fill="#D5CCB8" class="cursor-pointer"/>
+              <rect x="68" y="128" width="15" height="48" rx="6" fill="#D5CCB8" class="muscle-svg-cuadriceps cursor-pointer"/>
+              <rect id="svg-gemelos" x="49" y="182" width="11" height="42" rx="5" fill="#D5CCB8" class="cursor-pointer"/>
+              <rect x="70" y="182" width="11" height="42" rx="5" fill="#D5CCB8" class="muscle-svg-gemelos cursor-pointer"/>
+              <text x="195" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#1E3F35">POSTERIOR</text>
+              <circle cx="195" cy="40" r="14" fill="#E3D9C6"/>
+              <rect id="svg-espalda" x="176" y="60" width="38" height="48" rx="7" fill="#D5CCB8" class="cursor-pointer"/>
+              <rect id="svg-triceps" x="160" y="74" width="12" height="30" rx="5" fill="#D5CCB8" class="cursor-pointer"/>
+              <rect x="218" y="74" width="12" height="30" rx="5" fill="#D5CCB8" class="muscle-svg-triceps cursor-pointer"/>
+              <rect id="svg-gluteos" x="177" y="112" width="36" height="22" rx="9" fill="#D5CCB8" class="cursor-pointer"/>
+              <rect id="svg-isquios" x="177" y="138" width="15" height="40" rx="6" fill="#D5CCB8" class="cursor-pointer"/>
+              <rect x="198" y="138" width="15" height="40" rx="6" fill="#D5CCB8" class="muscle-svg-isquios cursor-pointer"/>
+            </svg>
+          </div>
+          <div id="muscleChecklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 text-xs">
+          <div class="bg-cream p-3 rounded-xl border border-[#E8DFCE]"><strong class="text-forest">Lunes:</strong> Pecho, Hombros, Tríceps (+ Abdomen)</div>
+          <div class="bg-cream p-3 rounded-xl border border-[#E8DFCE]"><strong class="text-forest">Miércoles:</strong> Espalda, Bíceps, Antebrazos (+ Abdomen)</div>
+          <div class="bg-cream p-3 rounded-xl border border-[#E8DFCE]"><strong class="text-forest">Viernes:</strong> Glúteos, Cuádriceps, Isquios, Gemelos</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. VACACIONES PARÍS 2027 ==================== -->
+    <section id="tab-vacaciones" class="tab-section hidden space-y-5">
+      <div class="airmail-border shadow-lg">
+        <div class="bg-cream rounded-[1.15rem] p-4 sm:p-6 space-y-5">
+          <div class="bg-[#1B2A4A] text-white rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p class="text-[11px] uppercase tracking-widest text-gold font-bold">Escalera del Éxito • Mayorista / Equipo Mundo</p>
+              <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">Vacaciones Internacionales — París 2027</h2>
+              <p class="text-xs text-blue-100 mt-1">Enero a Diciembre 2026 • Puntos de Viaje = PVT + Regalías</p>
+            </div>
+            <div id="parisStatusBadge" class="px-4 py-2 rounded-full bg-white/15 border border-gold/60 text-xs font-extrabold text-gold">En progreso</div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button id="btnMeta2" type="button" class="text-left p-4 rounded-2xl border-2 bg-white">
+              <div class="flex items-center justify-between"><span class="text-xs font-extrabold uppercase text-[#1B2A4A]">Viaje x2</span><span class="px-2 py-0.5 rounded-full bg-[#1B2A4A] text-white text-[10px] font-bold">+$50,000 MXN</span></div>
+              <p class="text-lg font-extrabold text-[#1B2A4A] mt-1">70,000 Puntos de Viaje</p>
+            </button>
+            <button id="btnMeta4" type="button" class="text-left p-4 rounded-2xl border-2 bg-white">
+              <div class="flex items-center justify-between"><span class="text-xs font-extrabold uppercase text-[#C83E37]">Viaje x4</span><span class="px-2 py-0.5 rounded-full bg-[#C83E37] text-white text-[10px] font-bold">+$100,000 MXN</span></div>
+              <p class="text-lg font-extrabold text-[#C83E37] mt-1">120,000 Puntos de Viaje</p>
+            </button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="bg-white rounded-2xl p-4 border border-[#E8DFCE]">
+              <div class="flex justify-between text-xs font-bold text-stone-500"><span>Puntos de Viaje</span><span id="parisPtsPct">0%</span></div>
+              <p class="text-2xl font-extrabold text-[#1B2A4A] mt-1"><span id="parisPtsVal">0</span> <span class="text-xs text-stone-400">/ <span id="parisPtsTarget">70,000</span></span></p>
+              <div class="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden mt-2"><div id="parisPtsBar" class="h-full bg-herbal rounded-full" style="width:0%"></div></div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-[#E8DFCE]">
+              <div class="flex justify-between text-xs font-bold text-stone-500"><span>PVT Acumulados</span><span id="parisPvtPct">0%</span></div>
+              <p class="text-2xl font-extrabold text-forest mt-1"><span id="parisPvtVal">0</span> <span class="text-xs text-stone-400">/ 30,000</span></p>
+              <div class="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden mt-2"><div id="parisPvtBar" class="h-full bg-[#1B2A4A] rounded-full" style="width:0%"></div></div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-[#E8DFCE]">
+              <div class="flex justify-between text-xs font-bold text-stone-500"><span>Regalías Acumuladas</span><span id="parisRegPct">0%</span></div>
+              <p class="text-2xl font-extrabold text-[#8A6518] mt-1"><span id="parisRegVal">0</span> <span class="text-xs text-stone-400">/ 1,500</span></p>
+              <div class="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden mt-2"><div id="parisRegBar" class="h-full bg-gold rounded-full" style="width:0%"></div></div>
+            </div>
+          </div>
+          <div class="overflow-x-auto rounded-2xl border border-[#D8CEBC]">
+            <table class="w-full text-xs text-left bg-white min-w-[560px]">
+              <thead class="bg-[#1B2A4A] text-white"><tr><th class="px-3 py-2">Mes 2026</th><th class="px-3 py-2">PVT</th><th class="px-3 py-2">Regalías</th><th class="px-3 py-2">Puntos de Viaje</th><th class="px-3 py-2">Notas</th></tr></thead>
+              <tbody id="parisTableBody" class="divide-y divide-[#F0E8DA]"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. METAS, GANANCIAS Y PLAN 90 DÍAS ==================== -->
+    <section id="tab-ganancias" class="tab-section hidden space-y-5">
+      <div class="bg-ivory rounded-3xl p-4 sm:p-5 border border-[#E8DFCE] shadow-sm">
+        <h2 class="text-base font-extrabold text-forest mb-3">Metas Diciembre 2027 (4 Pilares)</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="goalsGrid"></div>
+      </div>
+      <div class="bg-ivory rounded-3xl p-4 sm:p-5 border border-[#E8DFCE] shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-extrabold text-forest">Reporte de Ganancias Totales</h3>
+          <button id="addEarningsRowBtn" type="button" class="px-3 py-1.5 rounded-xl bg-forest text-white text-xs font-bold">+ Agregar mes</button>
+        </div>
+        <div class="overflow-x-auto rounded-2xl border border-[#E8DFCE]">
+          <table class="w-full text-xs text-left bg-white min-w-[650px]">
+            <thead class="bg-gold/30 text-forest"><tr><th class="px-3 py-2">Mes</th><th class="px-3 py-2">Tus Clubs ($)</th><th class="px-3 py-2">Dif. % ($)</th><th class="px-3 py-2">Regalías ($)</th><th class="px-3 py-2">Bonos ($)</th><th class="px-3 py-2">P.V.T.</th><th class="px-3 py-2">Total ($)</th></tr></thead>
+            <tbody id="earningsTableBody" class="divide-y divide-[#F0E8DA]"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="bg-ivory rounded-3xl p-4 sm:p-5 border border-[#E8DFCE] shadow-sm space-y-3">
+        <h3 class="text-base font-extrabold text-forest">Plan 90 Días — Regla 10 × 4 × 1 y Tú + 2</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="bg-cream p-3 rounded-xl border border-[#E8DFCE]"><strong>Días 1–30:</strong> Base de invitaciones y 10 publicaciones personales.</div>
+          <div class="bg-cream p-3 rounded-xl border border-[#E8DFCE]"><strong>Días 31–60:</strong> Retención y 4 publicaciones de reconocimiento.</div>
+          <div class="bg-cream p-3 rounded-xl border border-[#E8DFCE]"><strong>Días 61–90:</strong> Duplicación «Tú + 2, Ellos + 2».</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. MI SER & CITAS FUTURAS ==================== -->
+    <section id="tab-miser" class="tab-section hidden space-y-5">
+      <div class="bg-ivory rounded-3xl p-4 sm:p-5 border border-[#E8DFCE] shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-forest">Mi Ser (Compromisos No Negociables)</h2>
+            <p class="text-xs text-stone-500">Marca cada declaración que cumples hoy como parte de tu identidad.</p>
+          </div>
+          <button id="resetMiSerBtn" type="button" class="text-xs font-semibold text-terracotta hover:underline">Reiniciar checks</button>
+        </div>
+        <div id="miSerList" class="space-y-2 mb-3"></div>
+        <div class="flex gap-2">
+          <input id="newMiSerInput" type="text" placeholder="Ej. Yo soy puntual — ya está agendado..." class="flex-1 rounded-xl border border-[#DDD3C0] bg-white px-3 py-2 text-sm focus:outline-none focus:border-forest" />
+          <button id="addMiSerBtn" type="button" class="px-4 py-2 rounded-xl bg-forest text-white text-sm font-semibold hover:opacity-90">Agregar</button>
+        </div>
+      </div>
+
+      <div class="bg-ivory rounded-3xl p-4 sm:p-5 border border-[#E8DFCE] shadow-sm space-y-3">
+        <h3 class="text-base font-extrabold text-forest">Agenda de Citas Futuras</h3>
+        <form id="citaForm" class="flex flex-wrap gap-2">
+          <input id="citaFecha" type="date" required class="rounded-xl border border-[#D8CEBC] bg-white px-3 py-2 text-xs"/>
+          <input id="citaHora" type="time" class="rounded-xl border border-[#D8CEBC] bg-white px-3 py-2 text-xs"/>
+          <input id="citaTexto" type="text" required placeholder="Ej. Reunión con socio / charla..." class="flex-1 min-w-[160px] rounded-xl border border-[#D8CEBC] bg-white px-3 py-2 text-xs"/>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-forest text-white text-xs font-bold">Agendar</button>
+        </form>
+        <div id="citasList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 9. CALENDARIO ANUAL 2027 & BASE DE DATOS ==================== -->
+    <section id="tab-basedatos" class="tab-section hidden space-y-5">
+      <div class="bg-ivory rounded-3xl p-4 sm:p-5 border border-[#E8DFCE] shadow-sm space-y-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-forest">Base de Datos y Exportación a Excel</h2>
+          <p class="text-xs text-stone-500">Exporta todos tus prospectos del CRM a Excel (.csv) o guarda un respaldo completo (.json).</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="exportMasterCsvBtn" type="button" class="px-4 py-2.5 rounded-xl bg-forest text-white text-xs font-extrabold hover:opacity-90">📊 Exportar TODO a Excel (.csv)</button>
+          <button id="exportJsonBtn" type="button" class="px-4 py-2.5 rounded-xl bg-gold text-drawer text-xs font-extrabold hover:opacity-90">⬇ Respaldo completo (.json)</button>
+          <label class="px-4 py-2.5 rounded-xl bg-stone-200 text-stone-800 text-xs font-extrabold cursor-pointer hover:bg-stone-300">
+            ⬆ Importar Respaldo (.json)
+            <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+        <div class="bg-cream rounded-2xl p-4 border border-[#E8DFCE] text-xs space-y-1">
+          <p><strong>Prospectos en CRM:</strong> <span id="dbCountCrm">0</span> registros</p>
+          <p><strong>Hojas de Libreta 2027:</strong> <span id="dbCountLibreta">0</span> días con notas</p>
+          <p><strong>Citas Futuras:</strong> <span id="dbCountCitas">0</span> citas</p>
+        </div>
+      </div>
+
+      <div class="bg-ivory rounded-3xl p-4 sm:p-5 border border-[#E8DFCE] shadow-sm">
+        <h3 class="text-base font-extrabold text-forest mb-3">Calendario Anual 2027 (Toca un mes para abrir en Libreta)</h3>
+        <div id="annualCalGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. INICIALIZACIÓN INMEDIATA DEL MENÚ LATERAL (≡) ANTES DE localStorage
+    // =========================================================================
+    const sidebarDrawer = document.getElementById('sidebarDrawer');
+    const drawerBackdrop = document.getElementById('drawerBackdrop');
+    const menuToggleBtn = document.getElementById('menuToggleBtn');
+    const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+
+    function openDrawer() {
+      sidebarDrawer.classList.remove('-translate-x-full');
+      drawerBackdrop.classList.remove('opacity-0', 'pointer-events-none');
+      drawerBackdrop.classList.add('opacity-100');
+    }
+    function closeDrawer() {
+      sidebarDrawer.classList.add('-translate-x-full');
+      drawerBackdrop.classList.add('opacity-0', 'pointer-events-none');
+      drawerBackdrop.classList.remove('opacity-100');
+    }
+    menuToggleBtn.addEventListener('click', openDrawer);
+    closeDrawerBtn.addEventListener('click', closeDrawer);
+    drawerBackdrop.addEventListener('click', closeDrawer);
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tabId);
+      if (target) target.classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.classList.toggle('bg-herbal/20', active);
+        btn.classList.toggle('text-herbal', active);
+        btn.classList.toggle('text-stone-200', !active);
+      });
+      closeDrawer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.getElementById('headerConsumosBtn').addEventListener('click', () => switchTab('ganancias'));
+
+    function showToast(msg) {
+      const t = document.getElementById('toastMsg');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    // =========================================================================
+    // 2. PERSISTENCIA EN localStorage (v13) PROTEGIDA CON try/catch
+    // =========================================================================
+    const DB_KEY = 'agenda_2027_maestra_v13';
+    const COLLAGE_KEY = 'agenda_2027_collage_v13';
+    const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    const EXT_DAYS = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+    const EXT_TEMPLATE = [
+      { time: '18:00', label: '6:00 PM', text: 'Apertura turno extendido / preparación de tés y malteadas' },
+      { time: '18:30', label: '6:30 PM', text: 'Atención a socios vespertinos y degustaciones' },
+      { time: '19:00', label: '7:00 PM', text: 'Seguimiento por WhatsApp / llamadas CRM' },
+      { time: '19:30', label: '7:30 PM', text: 'Reunión de oportunidad / charla de nutrición' },
+      { time: '20:00', label: '8:00 PM', text: 'Prospección en redes sociales (regla 10x4x1) y citas' },
+      { time: '20:30', label: '8:30 PM', text: 'Cierre, limpieza, control de inventario y arqueo' },
+      { time: '21:00', label: '9:00 PM', text: 'Fin de jornada del club' }
+    ];
+    const STAGE_LABELS = {
+      contactado: '1. Contactado / Propuesta',
+      no_seguimiento: '2. Dijo NO / Seguimiento',
+      inscrito: '3. Inscrito / Consumidor',
+      activo: '4. Hizo algo / Distribuidor',
+      serio: '5. Persona seria',
+      mayorista: '5. Mayorista'
+    };
+
+    function makeDefaultExtSchedule() {
+      const obj = {};
+      EXT_DAYS.forEach(day => {
+        obj[day] = EXT_TEMPLATE.map(t => ({ time: t.time, label: t.label, text: t.text, done: false }));
+      });
+      return obj;
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+    function addDaysISO(offset) {
+      const d = new Date(); d.setDate(d.getDate() + offset);
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    function defaultState() {
+      return {
+        goals: [
+          { key: 'regalias', label: 'Regalías y Bonos ($/mes)', current: 0, target: 1620000, step: 50000, prefix: '$' },
+          { key: 'vld', label: 'Volumen VLD (pts)', current: 0, target: 12500, step: 500, prefix: '' },
+          { key: 'mayoristas', label: 'Mayoristas / Trimestre', current: 0, target: 11, step: 1, prefix: '' },
+          { key: 'consumos', label: 'Consumos Diarios Club', current: 12, target: 50, step: 1, prefix: '' }
+        ],
+        miSer: [
+          { text: 'Yo soy puntual — ya está agendado', done: false },
+          { text: 'Yo hago ejercicio diario (30 min)', done: false },
+          { text: 'Yo leo 10 páginas diarias', done: false },
+          { text: 'Yo abro mi club 6:30 AM con energía', done: false },
+          { text: 'Yo cumplo mi turno extendido L–S (6–9 PM)', done: false }
+        ],
+        citas: [],
+        extSchedule: makeDefaultExtSchedule(),
+        crm: [
+          { id: 'ex1', fecha: todayISO(), seguimiento: addDaysISO(2), nombre: 'María López', whatsapp: '7221234567', origen: 'Club de Nutrición', red: '', etapa: 'inscrito', notas: 'Interés en bajar peso y energía' },
+          { id: 'ex2', fecha: addDaysISO(-3), seguimiento: addDaysISO(1), nombre: 'Carlos Hernández', whatsapp: '7229876543', origen: 'Redes Sociales', red: '@carlos_fit', etapa: 'contactado', notas: 'Preguntó por reto de 21 días' },
+          { id: 'ex3', fecha: addDaysISO(-10), seguimiento: addDaysISO(5), nombre: 'Ana Sofía Ruiz', whatsapp: '7225551122', origen: 'Referido', red: 'Facebook', etapa: 'activo', notas: 'Inscribió a su hermana' },
+          { id: 'ex4', fecha: addDaysISO(-20), seguimiento: addDaysISO(3), nombre: 'Jorge Martínez', whatsapp: '7223334455', origen: 'Invitación Directa', red: '', etapa: 'serio', notas: 'Meta: abrir su club en marzo' }
+        ],
+        libreta2027: {},
+        musclesDone: {},
+        earnings: [{ mes: 'Enero 2027', clubs: 0, dif: 0, regalias: 0, bonos: 0, pvt: 0 }],
+        paris: { goal: 2, months: MONTHS.map(m => ({ mes: m + ' 2026', pvt: 0, regalias: 0, notas: '' })) },
+        sun: { lat: 19.18, lon: -99.46, tz: -6, label: 'Tianguistenco de Galeana', manualRise: '', manualSet: '' },
+        collageFit: 'contain'
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (!raw) return defaultState();
+        const p = JSON.parse(raw);
+        const def = defaultState();
+        return Object.assign(def, p, {
+          paris: Object.assign(def.paris, p.paris || {}),
+          extSchedule: p.extSchedule || makeDefaultExtSchedule()
+        });
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    function saveState() {
+      try { localStorage.setItem(DB_KEY, JSON.stringify(state)); }
+      catch (e) { showToast('Aviso: espacio de almacenamiento lleno'); }
+    }
+
+    // =========================================================================
+    // 3. HORARIO EXTENDIDO L–S (6:00 PM A 9:00 PM) + VOLCADO A LIBRETA 2027
+    // =========================================================================
+    let activeExtDay = 'Lunes';
+
+    function renderExtSchedule() {
+      const tabs = document.getElementById('extDayTabs');
+      tabs.innerHTML = '';
+      EXT_DAYS.forEach(day => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = day;
+        const active = day === activeExtDay;
+        btn.className = `px-3 py-1.5 rounded-full text-xs font-extrabold border transition ${active ? 'bg-terracotta text-white border-terracotta shadow' : 'bg-white text-stone-700 border-[#D8CEBC] hover:bg-orange-50'}`;
+        btn.onclick = () => { activeExtDay = day; renderExtSchedule(); };
+        tabs.appendChild(btn);
+      });
+      document.getElementById('extDayLabel').textContent = activeExtDay;
+      const body = document.getElementById('extScheduleBody');
+      body.innerHTML = '';
+      const rows = state.extSchedule[activeExtDay] || EXT_TEMPLATE.map(t => ({ ...t, done: false }));
+      rows.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.className = r.done ? 'bg-herbal/10' : 'hover:bg-orange-50/50';
+        tr.innerHTML = `
+          <td class="px-3 py-2 text-center"><input type="checkbox" ${r.done ? 'checked' : ''} class="w-4 h-4 accent-forest cursor-pointer"/></td>
+          <td class="px-3 py-2 font-extrabold text-terracotta whitespace-nowrap">${r.label}</td>
+          <td class="px-3 py-2"><input type="text" value="${(r.text || '').replace(/"/g, '&quot;')}" class="w-full bg-transparent text-xs font-medium focus:outline-none focus:bg-white rounded px-1 py-0.5 ${r.done ? 'line-through text-stone-400' : 'text-stone-800'}"/></td>`;
+        tr.querySelector('input[type="checkbox"]').onchange = e => { r.done = e.target.checked; saveState(); renderExtSchedule(); };
+        tr.querySelector('input[type="text"]').onchange = e => { r.text = e.target.value; saveState(); showToast('Horario actualizado'); };
+        body.appendChild(tr);
+      });
+    }
+
+    document.getElementById('resetExtDayBtn').onclick = () => {
+      state.extSchedule[activeExtDay] = EXT_TEMPLATE.map(t => ({ time: t.time, label: t.label, text: t.text, done: false }));
+      saveState(); renderExtSchedule(); showToast(`Horario de ${activeExtDay} restaurado`);
+    };
+
+    function applyExtendedToLibreta(dayName) {
+      const entry = getNb(nbDate);
+      const source = state.extSchedule[dayName || activeExtDay] || EXT_TEMPLATE;
+      source.forEach(item => { entry.hours[item.time] = item.text; });
+      saveState();
+      renderNb2027();
+      switchTab('libreta2027');
+      showToast('Horario Extendido (6–9 PM) aplicado a la Libreta ✓');
+    }
+    document.getElementById('hcApplyExtBtn').onclick = () => applyExtendedToLibreta(activeExtDay);
+    document.getElementById('nbApplyExtBtn').onclick = () => applyExtendedToLibreta(activeExtDay);
+
+    // =========================================================================
+    // 4. LIBRETA 2027 (CALENDARIO + DIARIO 5 AM – 11 PM)
+    // =========================================================================
+    const NB_MONTHS = [
+      { s:'ENE', n:'Enero', c:'#D64545' }, { s:'FEB', n:'Febrero', c:'#2980B9' }, { s:'MAR', n:'Marzo', c:'#E6A23C' },
+      { s:'ABR', n:'Abril', c:'#6EB83E' }, { s:'MAY', n:'Mayo', c:'#C83E92' }, { s:'JUN', n:'Junio', c:'#D64545' },
+      { s:'JUL', n:'Julio', c:'#2980B9' }, { s:'AGO', n:'Agosto', c:'#E6A23C' }, { s:'SEP', n:'Septiembre', c:'#6EB83E' },
+      { s:'OCT', n:'Octubre', c:'#C83E92' }, { s:'NOV', n:'Noviembre', c:'#D64545' }, { s:'DIC', n:'Diciembre', c:'#2980B9' }
+    ];
+    let nbMonth = 0, nbDate = '2027-01-01';
+    function getNb(iso) {
+      if (!state.libreta2027[iso]) state.libreta2027[iso] = { mood:'', priorities:[{text:'',done:false},{text:'',done:false},{text:'',done:false}], hours:{}, notas:'', gratitud:'' };
+      return state.libreta2027[iso];
+    }
+    function renderNb2027() {
+      const mob = document.getElementById('nb2027TabsMobile'), dsk = document.getElementById('nb2027TabsDesktop');
+      mob.innerHTML = ''; dsk.innerHTML = '';
+      NB_MONTHS.forEach((m, i) => {
+        const act = i === nbMonth;
+        const bm = document.createElement('button'); bm.type = 'button'; bm.textContent = m.s; bm.style.backgroundColor = m.c;
+        bm.className = `nb-tab-btn shrink-0 px-3 py-1.5 rounded-t-xl rounded-b-md text-white text-[11px] font-extrabold ${act ? 'active ring-2 ring-white' : 'opacity-85'}`;
+        bm.onclick = () => { nbMonth = i; nbDate = `2027-${String(i+1).padStart(2,'0')}-01`; renderNb2027(); };
+        mob.appendChild(bm);
+        const bd = document.createElement('button'); bd.type = 'button'; bd.textContent = m.s; bd.style.backgroundColor = m.c;
+        bd.className = `nb-tab-btn w-full flex-1 rounded-r-xl text-white text-[10px] font-extrabold flex items-center justify-center ${act ? 'active ring-2 ring-white' : 'opacity-85'}`;
+        bd.onclick = bm.onclick;
+        dsk.appendChild(bd);
+      });
+      const mInfo = NB_MONTHS[nbMonth];
+      document.getElementById('nb2027MonthLabel').textContent = `${mInfo.n} 2027`;
+      const first = new Date(2027, nbMonth, 1).getDay(), offset = first === 0 ? 6 : first - 1;
+      const days = new Date(2027, nbMonth+1, 0).getDate();
+      const grid = document.getElementById('nb2027CalendarGrid'); grid.innerHTML = '';
+      for (let b=0; b<offset; b++) grid.appendChild(document.createElement('span'));
+      let actDays = 0;
+      for (let d=1; d<=days; d++) {
+        const iso = `2027-${String(nbMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const e = state.libreta2027[iso];
+        const has = e && (e.mood || e.notas || e.gratitud || (e.priorities||[]).some(p=>p.text) || Object.values(e.hours||{}).some(Boolean));
+        if (has) actDays++;
+        const btn = document.createElement('button'); btn.type = 'button';
+        btn.className = `h-9 rounded-xl text-xs font-bold flex flex-col items-center justify-center ${iso===nbDate ? 'text-white shadow' : has ? 'bg-herbal/20 text-[#1E3A5F]' : 'text-stone-700 hover:bg-[#EFE7D8]'}`;
+        if (iso===nbDate) btn.style.backgroundColor = mInfo.c;
+        btn.innerHTML = `<span>${d}</span>${has ? `<span class="w-1.5 h-1.5 rounded-full ${iso===nbDate?'bg-white':'bg-herbal'}"></span>`:''}`;
+        btn.onclick = () => { nbDate = iso; renderNb2027(); };
+        grid.appendChild(btn);
+      }
+      document.getElementById('nb2027MonthStats').textContent = `${actDays} días con actividad`;
+      const entry = getNb(nbDate);
+      const dt = new Date(nbDate + 'T12:00:00').toLocaleDateString('es-MX', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+      document.getElementById('nb2027SelectedDateLabel').textContent = dt.charAt(0).toUpperCase() + dt.slice(1);
+      const moodBox = document.getElementById('nb2027MoodGroup'); moodBox.innerHTML = '';
+      ['🔥','😄','🙂','⚡','😌'].forEach(em => {
+        const b = document.createElement('button'); b.type='button'; b.textContent=em;
+        b.className = `w-7 h-7 rounded-full text-sm ${entry.mood===em ? 'bg-herbal/30 ring-2 ring-herbal' : 'opacity-70 hover:opacity-100'}`;
+        b.onclick = () => { entry.mood = entry.mood===em ? '' : em; saveState(); renderNb2027(); };
+        moodBox.appendChild(b);
+      });
+      const pBox = document.getElementById('nb2027Priorities'); pBox.innerHTML = '';
+      entry.priorities.forEach((p, idx) => {
+        const row = document.createElement('div'); row.className = 'flex items-center gap-2 border-b border-dashed border-[#DFD5C0] pb-1';
+        row.innerHTML = `<input type="checkbox" ${p.done?'checked':''} class="w-4 h-4 accent-forest"/><input type="text" value="${(p.text||'').replace(/"/g,'&quot;')}" placeholder="Prioridad ${idx+1}..." class="flex-1 bg-transparent text-xs focus:outline-none ${p.done?'line-through text-stone-400':''}"/>`;
+        row.querySelector('input[type="checkbox"]').onchange = e => { p.done = e.target.checked; saveState(); renderNb2027(); };
+        row.querySelector('input[type="text"]').onchange = e => { p.text = e.target.value; saveState(); };
+        pBox.appendChild(row);
+      });
+      const hList = document.getElementById('nb2027HourlyList'); hList.innerHTML = '';
+      for (let h=5; h<=23; h++) ['00','30'].forEach(min => {
+        const k = `${String(h).padStart(2,'0')}:${min}`;
+        const isExt = h >= 18 && h <= 21 && !(h === 21 && min === '30');
+        const r = document.createElement('div'); r.className = `flex items-center gap-2 py-1 px-1 rounded ${isExt ? 'bg-orange-50/70' : ''}`;
+        r.innerHTML = `<span class="w-11 text-[11px] font-bold ${isExt?'text-terracotta':min==='00'?'text-[#1E3A5F]':'text-stone-400'}">${k}</span><input type="text" value="${(entry.hours[k]||'').replace(/"/g,'&quot;')}" placeholder="${min==='00'?'Cita o actividad...':'—'}" class="flex-1 bg-transparent text-xs focus:outline-none"/>`;
+        r.querySelector('input').onchange = e => { entry.hours[k] = e.target.value; saveState(); };
+        hList.appendChild(r);
+      });
+      document.getElementById('nb2027Notas').value = entry.notas || '';
+      document.getElementById('nb2027Gratitud').value = entry.gratitud || '';
+      document.getElementById('nb2027Notas').onchange = e => { entry.notas = e.target.value; saveState(); };
+      document.getElementById('nb2027Gratitud').onchange = e => { entry.gratitud = e.target.value; saveState(); };
+    }
+    document.getElementById('nb2027PrevMonth').onclick = () => { nbMonth = (nbMonth+11)%12; nbDate=`2027-${String(nbMonth+1).padStart(2,'0')}-01`; renderNb2027(); };
+    document.getElementById('nb2027NextMonth').onclick = () => { nbMonth = (nbMonth+1)%12; nbDate=`2027-${String(nbMonth+1).padStart(2,'0')}-01`; renderNb2027(); };
+    document.getElementById('nb2027GoTodayBtn').onclick = () => { nbMonth=0; nbDate='2027-01-01'; renderNb2027(); };
+
+    // =========================================================================
+    // 5. EMBUDO DINÁMICO + CRM
+    // =========================================================================
+    let activeStageFilter = '';
+    function getFilteredCrm() {
+      const origin = document.getElementById('filterOrigin').value;
+      const search = (document.getElementById('crmSearch').value || '').toLowerCase().trim();
+      const from = document.getElementById('filterFromDate').value, to = document.getElementById('filterToDate').value;
+      return state.crm.filter(item => {
+        if (origin !== 'Todos' && item.origen !== origin) return false;
+        if (from && item.fecha < from) return false;
+        if (to && item.fecha > to) return false;
+        if (activeStageFilter) {
+          if (activeStageFilter === 'serio_may') { if (item.etapa !== 'serio' && item.etapa !== 'mayorista') return false; }
+          else if (activeStageFilter !== 'todos' && item.etapa !== activeStageFilter) return false;
+        }
+        if (search && !`${item.nombre} ${item.whatsapp} ${item.origen} ${item.red} ${item.notas}`.toLowerCase().includes(search)) return false;
+        return true;
+      });
+    }
+    function applyRangePreset(range) {
+      const now = new Date(), fromInp = document.getElementById('filterFromDate'), toInp = document.getElementById('filterToDate'), lbl = document.getElementById('funnelActiveRangeLabel');
+      document.querySelectorAll('.range-pill').forEach(p => {
+        const isOn = p.dataset.range === range;
+        p.classList.toggle('bg-forest', isOn); p.classList.toggle('text-white', isOn); p.classList.toggle('border-forest', isOn);
+        p.classList.toggle('bg-white', !isOn); p.classList.toggle('text-stone-700', !isOn);
+      });
+      if (range==='hoy') { fromInp.value=todayISO(); toInp.value=todayISO(); lbl.textContent='Hoy'; }
+      else if (range==='semana') { fromInp.value=addDaysISO(-6); toInp.value=todayISO(); lbl.textContent='Esta semana'; }
+      else if (range==='mes') { fromInp.value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-01`; toInp.value=todayISO(); lbl.textContent='Este mes'; }
+      else if (range==='trimestre') { fromInp.value=addDaysISO(-90); toInp.value=todayISO(); lbl.textContent='Últimos 90 días'; }
+      else if (range==='todo') { fromInp.value=''; toInp.value=''; lbl.textContent='Todo el histórico'; }
+      else lbl.textContent='Rango personalizado';
+      renderCrmAndFunnel();
+    }
+    document.querySelectorAll('.range-pill').forEach(p => p.addEventListener('click', () => applyRangePreset(p.dataset.range)));
+    document.getElementById('filterFromDate').addEventListener('change', () => applyRangePreset('custom'));
+    document.getElementById('filterToDate').addEventListener('change', () => applyRangePreset('custom'));
+    document.getElementById('filterOrigin').addEventListener('change', renderCrmAndFunnel);
+    document.getElementById('crmSearch').addEventListener('input', renderCrmAndFunnel);
+    document.getElementById('clearStageFilterBtn').addEventListener('click', () => { activeStageFilter=''; document.getElementById('clearStageFilterBtn').classList.add('hidden'); renderCrmAndFunnel(); });
+    function waLink(phone, name) {
+      const clean = String(phone || '').replace(/\D/g, ''); if (!clean) return '#';
+      return `https://wa.me/${clean.length===10?'52'+clean:clean}?text=${encodeURIComponent(`¡Hola ${name}! Te saludo de mi Club de Nutrición Herbalife.`)}`;
+    }
+    function renderCrmAndFunnel() {
+      const origin = document.getElementById('filterOrigin').value, from = document.getElementById('filterFromDate').value, to = document.getElementById('filterToDate').value;
+      const byDate = state.crm.filter(i => (origin==='Todos'||i.origen===origin) && (!from||i.fecha>=from) && (!to||i.fecha<=to));
+      const total = byDate.length, cntNo = byDate.filter(x=>x.etapa==='no_seguimiento').length;
+      const cntInsc = byDate.filter(x=>['inscrito','activo','serio','mayorista'].includes(x.etapa)).length;
+      const cntAct = byDate.filter(x=>['activo','serio','mayorista'].includes(x.etapa)).length;
+      const cntSer = byDate.filter(x=>['serio','mayorista'].includes(x.etapa)).length;
+      document.getElementById('pronInvTotal').textContent = total;
+      document.getElementById('pronInscTotal').textContent = cntInsc;
+      document.getElementById('pronSeriosTotal').textContent = cntSer;
+      document.getElementById('pronRatio').textContent = total>0 ? `${Math.round(cntInsc/total*100)}%` : '0%';
+      document.getElementById('pronNeeded').textContent = cntInsc>0 ? (total/cntInsc).toFixed(1) : '4.0';
+      const base = total || 1;
+      const stages = [
+        { key:'todos', label:'1. Contactado / Propuesta', count:total, pct:'100%', width:100, bg:'bg-forest text-white' },
+        { key:'no_seguimiento', label:'2. Dijo NO / Seguimiento', count:cntNo, pct:`${Math.round(cntNo/base*100)}%`, width:Math.max(46,Math.round(cntNo/base*100)||84), bg:'bg-[#2B664F] text-white' },
+        { key:'inscrito', label:'3. Inscrito / Consumidor', count:cntInsc, pct:`${Math.round(cntInsc/base*100)}%`, width:Math.max(42,Math.round(cntInsc/base*100)||70), bg:'bg-herbal text-drawer' },
+        { key:'activo', label:'4. Hizo algo / Distribuidor', count:cntAct, pct:`${Math.round(cntAct/base*100)}%`, width:Math.max(36,Math.round(cntAct/base*100)||56), bg:'bg-gold text-drawer' },
+        { key:'serio_may', label:'5. Personas serias / Mayoristas', count:cntSer, pct:`${Math.round(cntSer/base*100)}%`, width:Math.max(30,Math.round(cntSer/base*100)||42), bg:'bg-terracotta text-white' }
+      ];
+      const fBox = document.getElementById('dynamicFunnelBars'); fBox.innerHTML = '';
+      stages.forEach(st => {
+        const b = document.createElement('button'); b.type='button'; b.style.width=`${st.width}%`;
+        b.className = `funnel-bar ${st.bg} ${activeStageFilter===st.key?'ring-4 ring-gold/60':''} py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-between gap-2 shadow-sm`;
+        b.innerHTML = `<span class="truncate">${st.label}</span><span class="shrink-0">${st.count} (${st.pct})</span>`;
+        b.onclick = () => { activeStageFilter = st.key==='todos'?'':st.key; document.getElementById('clearStageFilterBtn').classList.toggle('hidden', !activeStageFilter); renderCrmAndFunnel(); };
+        fBox.appendChild(b);
+      });
+      const list = getFilteredCrm().sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
+      document.getElementById('crmCountLabel').textContent = list.length;
+      const tbody = document.getElementById('crmTableBody'); tbody.innerHTML = '';
+      if (!list.length) { tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-6 text-center text-stone-400">No hay prospectos en este filtro.</td></tr>`; return; }
+      list.forEach(item => {
+        const tr = document.createElement('tr'); tr.className = 'hover:bg-cream/60';
+        const hasWa = item.whatsapp && String(item.whatsapp).replace(/\D/g,'').length >= 7;
+        tr.innerHTML = `
+          <td class="px-3 py-2 font-semibold text-stone-600 whitespace-nowrap">${item.fecha||'—'}</td>
+          <td class="px-3 py-2"><div class="font-bold text-forest">${item.nombre}</div>${item.red?`<div class="text-[10px] text-stone-500">${item.red}</div>`:''}</td>
+          <td class="px-3 py-2 whitespace-nowrap">${hasWa?`<a href="${waLink(item.whatsapp,item.nombre)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[11px]">💬 ${item.whatsapp}</a>`:(item.whatsapp||'—')}</td>
+          <td class="px-3 py-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-lg bg-cream border border-[#E8DFCE] text-[10px] font-bold">${item.origen}</span></td>
+          <td class="px-3 py-2"><select data-id="${item.id}" class="stage-sel rounded-lg border border-[#D8CEBC] bg-white px-2 py-1 text-[11px] font-bold text-forest">${Object.entries(STAGE_LABELS).map(([k,l])=>`<option value="${k}" ${item.etapa===k?'selected':''}>${l}</option>`).join('')}</select></td>
+          <td class="px-3 py-2 whitespace-nowrap text-stone-600">${item.seguimiento||'—'}</td>
+          <td class="px-3 py-2 max-w-[150px] truncate text-stone-600">${item.notas||'—'}</td>
+          <td class="px-3 py-2 text-right whitespace-nowrap space-x-1">
+            <button type="button" data-edit="${item.id}" class="edit-crm px-2 py-1 rounded-lg bg-stone-100 font-bold text-[11px]">Editar</button>
+            <button type="button" data-del="${item.id}" class="del-crm px-2 py-1 rounded-lg bg-red-50 text-red-700 font-bold text-[11px]">✕</button>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+      tbody.querySelectorAll('.stage-sel').forEach(s => s.onchange = e => { const o=state.crm.find(x=>x.id===e.target.dataset.id); if(o){o.etapa=e.target.value;saveState();renderCrmAndFunnel();showToast('Etapa actualizada');} });
+      tbody.querySelectorAll('.edit-crm').forEach(b => b.onclick = () => {
+        const o=state.crm.find(x=>x.id===b.dataset.edit); if(!o)return;
+        document.getElementById('crmEditId').value=o.id; document.getElementById('crmNombre').value=o.nombre; document.getElementById('crmWhatsapp').value=o.whatsapp||'';
+        document.getElementById('crmFecha').value=o.fecha||todayISO(); document.getElementById('crmSeguimiento').value=o.seguimiento||''; document.getElementById('crmOrigen').value=o.origen;
+        document.getElementById('crmRed').value=o.red||''; document.getElementById('crmEtapa').value=o.etapa; document.getElementById('crmNotas').value=o.notas||'';
+        document.getElementById('crmFormTitle').textContent='Editar Prospecto'; document.getElementById('crmSubmitBtn').textContent='Actualizar'; document.getElementById('cancelEditBtn').classList.remove('hidden');
+      });
+      tbody.querySelectorAll('.del-crm').forEach(b => b.onclick = () => { state.crm=state.crm.filter(x=>x.id!==b.dataset.del); saveState(); renderCrmAndFunnel(); renderHoyKpis(); });
+    }
+    document.getElementById('cancelEditBtn').onclick = () => { document.getElementById('crmEditId').value=''; document.getElementById('crmForm').reset(); document.getElementById('crmFecha').value=todayISO(); document.getElementById('crmFormTitle').textContent='Agregar Prospecto al CRM'; document.getElementById('crmSubmitBtn').textContent='Guardar Prospecto'; document.getElementById('cancelEditBtn').classList.add('hidden'); };
+    document.getElementById('crmForm').onsubmit = e => {
+      e.preventDefault(); const n=document.getElementById('crmNombre').value.trim(); if(!n)return;
+      const eid=document.getElementById('crmEditId').value;
+      const d={ id:eid||'crm_'+Date.now(), nombre:n, whatsapp:document.getElementById('crmWhatsapp').value.trim(), fecha:document.getElementById('crmFecha').value||todayISO(), seguimiento:document.getElementById('crmSeguimiento').value||'', origen:document.getElementById('crmOrigen').value, red:document.getElementById('crmRed').value.trim(), etapa:document.getElementById('crmEtapa').value, notas:document.getElementById('crmNotas').value.trim() };
+      if(eid){const i=state.crm.findIndex(x=>x.id===eid); if(i>=0)state.crm[i]=d;} else state.crm.unshift(d);
+      saveState(); document.getElementById('cancelEditBtn').click(); renderCrmAndFunnel(); renderHoyKpis(); showToast('Prospecto guardado');
+    };
+    function downloadCrmCsv(rows, name) {
+      let csv = '\uFEFFFecha,Nombre,WhatsApp,Origen,Red Social,Etapa,Proximo Seguimiento,Notas\n';
+      rows.forEach(r => csv += `${r.fecha||''},"${(r.nombre||'').replace(/"/g,'""')}","${(r.whatsapp||'').replace(/"/g,'""')}","${r.origen}","${(r.red||'').replace(/"/g,'""')}","${STAGE_LABELS[r.etapa]||r.etapa}",${r.seguimiento||''},"${(r.notas||'').replace(/"/g,'""')}"\n`);
+      const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'})); a.download=name; a.click(); showToast('Excel (.csv) descargado');
+    }
+    document.getElementById('exportCrmAllBtn').onclick = () => downloadCrmCsv(state.crm, `Prospectos_CRM_${todayISO()}.csv`);
+    document.getElementById('exportCrmFilteredBtn').onclick = () => downloadCrmCsv(getFilteredCrm(), `Prospectos_CRM_Filtrados_${todayISO()}.csv`);
+    document.getElementById('exportMasterCsvBtn').onclick = () => downloadCrmCsv(state.crm, `Mi_Agenda_2027_CRM_${todayISO()}.csv`);
+
+    // =========================================================================
+    // 6. HOY, MI SER, CITAS, COLLAGE, SOLAR, PARÍS, GANANCIAS, MÚSCULOS, ANUAL
+    // =========================================================================
+    function renderHoyKpis() {
+      const totalCrm = state.crm.length, inscritos = state.crm.filter(x=>['inscrito','activo','serio','mayorista'].includes(x.etapa)).length;
+      const consumos = state.goals.find(g=>g.key==='consumos')?.current||0, regalias = state.goals.find(g=>g.key==='regalias')?.current||0;
+      document.getElementById('hoyKpiCards').innerHTML = `
+        <div class="bg-ivory rounded-2xl p-3.5 border border-[#E8DFCE] shadow-sm"><p class="text-[11px] text-stone-500 font-semibold">Prospectos CRM</p><p class="text-xl font-extrabold text-forest">${totalCrm}</p></div>
+        <div class="bg-ivory rounded-2xl p-3.5 border border-[#E8DFCE] shadow-sm"><p class="text-[11px] text-stone-500 font-semibold">Inscritos / Socios</p><p class="text-xl font-extrabold text-herbal">${inscritos}</p></div>
+        <div class="bg-ivory rounded-2xl p-3.5 border border-[#E8DFCE] shadow-sm"><p class="text-[11px] text-stone-500 font-semibold">Consumos Club</p><p class="text-xl font-extrabold text-terracotta">${consumos} / 50</p></div>
+        <div class="bg-ivory rounded-2xl p-3.5 border border-[#E8DFCE] shadow-sm"><p class="text-[11px] text-stone-500 font-semibold">Meta Dic 2027</p><p class="text-xl font-extrabold text-[#8A6518]">$${Number(regalias).toLocaleString('es-MX')}</p></div>`;
+      document.getElementById('headerConsumosText').textContent = `${consumos}/50`;
+      document.getElementById('dbCountCrm').textContent = totalCrm;
+      document.getElementById('dbCountLibreta').textContent = Object.keys(state.libreta2027||{}).length;
+      document.getElementById('dbCountCitas').textContent = (state.citas||[]).length;
+    }
+    function renderGoalsAndMiSer() {
+      const grid = document.getElementById('goalsGrid'); grid.innerHTML = '';
+      state.goals.forEach((g, idx) => {
+        const pct = Math.min(100, Math.round(g.current/g.target*100));
+        const c = document.createElement('div'); c.className = 'bg-cream rounded-2xl p-3.5 border border-[#E8DFCE] flex flex-col justify-between';
+        c.innerHTML = `<div><p class="text-[11px] font-bold text-stone-500">${g.label}</p><p class="text-lg font-extrabold text-forest mt-1">${g.prefix}${Number(g.current).toLocaleString('es-MX')}</p><div class="w-full h-2 bg-[#E5DBC8] rounded-full overflow-hidden mt-2"><div class="h-full bg-herbal rounded-full" style="width:${pct}%"></div></div></div><div class="flex items-center gap-2 mt-3"><button data-gi="${idx}" data-d="-1" class="g-btn flex-1 py-1 rounded-lg bg-white border font-bold">−</button><span class="text-[11px] font-bold text-forest">${pct}%</span><button data-gi="${idx}" data-d="1" class="g-btn flex-1 py-1 rounded-lg bg-forest text-white font-bold">+</button></div>`;
+        grid.appendChild(c);
+      });
+      grid.querySelectorAll('.g-btn').forEach(b => b.onclick = () => { const i=Number(b.dataset.gi),d=Number(b.dataset.d); state.goals[i].current=Math.max(0,state.goals[i].current+d*state.goals[i].step); saveState(); renderGoalsAndMiSer(); renderHoyKpis(); });
+
+      const list = document.getElementById('miSerList'), quick = document.getElementById('hoyHabitsQuick');
+      list.innerHTML = ''; quick.innerHTML = '';
+      let done = 0;
+      state.miSer.forEach((item, idx) => {
+        if (item.done) done++;
+        const row = document.createElement('div'); row.className = 'flex items-center gap-2.5 bg-cream border border-[#E8DFCE] rounded-xl px-3 py-2';
+        row.innerHTML = `<input type="checkbox" ${item.done?'checked':''} class="w-4 h-4 accent-forest"/><span class="flex-1 text-sm ${item.done?'line-through text-stone-400':'font-medium'}">${item.text}</span><button type="button" class="text-stone-400 hover:text-terracotta text-xs font-bold">✕</button>`;
+        row.querySelector('input').onchange = e => { item.done=e.target.checked; saveState(); renderGoalsAndMiSer(); };
+        row.querySelector('button').onclick = () => { state.miSer.splice(idx,1); saveState(); renderGoalsAndMiSer(); };
+        list.appendChild(row);
+        const q = document.createElement('label'); q.className = `flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer text-xs font-medium ${item.done?'bg-herbal/15 border-herbal line-through text-stone-500':'bg-cream border-[#E8DFCE]'}`;
+        q.innerHTML = `<input type="checkbox" ${item.done?'checked':''} class="accent-forest w-4 h-4"/><span>${item.text}</span>`;
+        q.querySelector('input').onchange = e => { item.done=e.target.checked; saveState(); renderGoalsAndMiSer(); };
+        quick.appendChild(q);
+      });
+      const pct = Math.round(done/(state.miSer.length||1)*100);
+      document.getElementById('progressRingPct').textContent = `${pct}%`;
+      document.getElementById('progressRingSub').textContent = `${done} / ${state.miSer.length} hechos`;
+      document.getElementById('progressRingCircle').style.strokeDashoffset = (314.16*(1-pct/100)).toFixed(2);
+
+      const cList = document.getElementById('citasList'); cList.innerHTML = '';
+      (state.citas||[]).forEach((c, i) => {
+        const d = document.createElement('div'); d.className = 'flex items-center justify-between bg-cream border border-[#E8DFCE] rounded-xl px-3 py-2 text-xs';
+        d.innerHTML = `<span><strong class="text-forest">${c.fecha} ${c.hora||''}</strong> — ${c.texto}</span><button type="button" class="text-red-600 font-bold">✕</button>`;
+        d.querySelector('button').onclick = () => { state.citas.splice(i,1); saveState(); renderGoalsAndMiSer(); renderHoyKpis(); };
+        cList.appendChild(d);
+      });
+    }
+    document.getElementById('addMiSerBtn').onclick = () => { const i=document.getElementById('newMiSerInput'); if(!i.value.trim())return; state.miSer.push({text:i.value.trim(),done:false}); i.value=''; saveState(); renderGoalsAndMiSer(); };
+    document.getElementById('resetMiSerBtn').onclick = () => { state.miSer.forEach(i=>i.done=false); saveState(); renderGoalsAndMiSer(); };
+    document.getElementById('citaForm').onsubmit = e => { e.preventDefault(); state.citas.unshift({fecha:document.getElementById('citaFecha').value,hora:document.getElementById('citaHora').value,texto:document.getElementById('citaTexto').value.trim()}); document.getElementById('citaTexto').value=''; saveState(); renderGoalsAndMiSer(); renderHoyKpis(); showToast('Cita agendada'); };
+
+    function renderCollage() {
+      const img=document.getElementById('collageImg'), ph=document.getElementById('collagePlaceholder');
+      try { const s=localStorage.getItem(COLLAGE_KEY); if(s){img.src=s;img.classList.remove('hidden');ph.classList.add('hidden');} } catch(e){}
+      img.classList.toggle('object-cover', state.collageFit==='cover'); img.classList.toggle('object-contain', state.collageFit!=='cover');
+      document.getElementById('toggleFitBtn').textContent = state.collageFit==='cover'?'Ajustar completa':'Llenar marco';
+    }
+    document.getElementById('toggleFitBtn').onclick = () => { state.collageFit=state.collageFit==='cover'?'contain':'cover'; saveState(); renderCollage(); };
+    document.getElementById('collageInput').onchange = e => {
+      const f=e.target.files[0]; if(!f)return; const r=new FileReader();
+      r.onload = ev => { const img=new Image(); img.onload=()=>{ const m=900; let w=img.width,h=img.height; if(w>m||h>m){if(w>h){h=Math.round(h*m/w);w=m;}else{w=Math.round(w*m/h);h=m;}} const c=document.createElement('canvas'); c.width=w;c.height=h; c.getContext('2d').drawImage(img,0,0,w,h); const u=c.toDataURL('image/jpeg',0.72); document.getElementById('collageImg').src=u; document.getElementById('collageImg').classList.remove('hidden'); document.getElementById('collagePlaceholder').classList.add('hidden'); try{localStorage.setItem(COLLAGE_KEY,u);showToast('Collage guardado');}catch(err){showToast('Mostrado en sesión');} }; img.src=ev.target.result; };
+      r.readAsDataURL(f);
+    };
+
+    function calcSun(date, lat, lon, tz) {
+      const day=Math.floor((date-new Date(date.getFullYear(),0,0))/86400000), g=(2*Math.PI/365)*(day-1);
+      const eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+      const d=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g);
+      const lr=lat*Math.PI/180, ha=Math.acos(Math.max(-1,Math.min(1,(Math.cos(90.833*Math.PI/180)/(Math.cos(lr)*Math.cos(d)))-Math.tan(lr)*Math.tan(d))))*180/Math.PI;
+      return { r:720-4*(lon+ha)-eq+tz*60, s:720-4*(lon-ha)-eq+tz*60 };
+    }
+    function fmtM(m){const t=((Math.round(m)%1440)+1440)%1440;return`${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;}
+    function updateSun() {
+      const now=new Date(); let rStr='07:10',sStr='18:09',rM=430,sM=1089;
+      if(state.sun.manualRise&&state.sun.manualSet){rStr=state.sun.manualRise;sStr=state.sun.manualSet;rM=Number(rStr.slice(0,2))*60+Number(rStr.slice(3,5));sM=Number(sStr.slice(0,2))*60+Number(sStr.slice(3,5));}
+      else{const res=calcSun(now,state.sun.lat,state.sun.lon,state.sun.tz);rM=res.r;sM=res.s;rStr=fmtM(rM);sStr=fmtM(sM);}
+      document.getElementById('headerSunText').textContent=rStr; document.getElementById('sunModalRise').textContent=rStr; document.getElementById('sunModalSet').textContent=sStr;
+      const dur=Math.max(0,Math.round(sM-rM)); document.getElementById('sunDuration').textContent=`${Math.floor(dur/60)}h ${dur%60}m`;
+      const t=Math.max(0,Math.min(1,((now.getHours()*60+now.getMinutes())-rM)/Math.max(1,sM-rM)));
+      document.getElementById('sunDot').setAttribute('cx',(30+t*200).toFixed(1)); document.getElementById('sunDot').setAttribute('cy',((1-t)*(1-t)*68+2*(1-t)*t*(-18)+t*t*68).toFixed(1));
+    }
+    const sunModal=document.getElementById('sunModal');
+    document.getElementById('openSunBtn').onclick=()=>{updateSun();sunModal.classList.remove('hidden');sunModal.classList.add('flex');};
+    document.getElementById('closeSunModal').onclick=()=>{sunModal.classList.add('hidden');sunModal.classList.remove('flex');};
+    document.getElementById('btnSaveManualSun').onclick=()=>{state.sun.manualRise=document.getElementById('manualRiseInput').value;state.sun.manualSet=document.getElementById('manualSetInput').value;saveState();updateSun();showToast('Horarios guardados');};
+    document.getElementById('btnSunGps').onclick=()=>{if(!navigator.geolocation)return showToast('GPS no disponible');navigator.geolocation.getCurrentPosition(p=>{state.sun.lat=p.coords.latitude;state.sun.lon=p.coords.longitude;state.sun.tz=-new Date().getTimezoneOffset()/60;state.sun.manualRise='';state.sun.manualSet='';saveState();updateSun();showToast('GPS actualizado');},()=>showToast('Permiso denegado'));};
+
+    function renderParis() {
+      const is4=state.paris.goal===4, tPts=is4?120000:70000;
+      document.getElementById('btnMeta2').className=`text-left p-4 rounded-2xl border-2 bg-white ${!is4?'border-[#1B2A4A] shadow-sm':'border-[#E2D9C8]'}`;
+      document.getElementById('btnMeta4').className=`text-left p-4 rounded-2xl border-2 bg-white ${is4?'border-[#C83E37] shadow-sm':'border-[#E2D9C8]'}`;
+      let tp=0,tr_=0; const tb=document.getElementById('parisTableBody'); tb.innerHTML='';
+      state.paris.months.forEach(r=>{
+        const p=Number(r.pvt)||0,rg=Number(r.regalias)||0; tp+=p;tr_+=rg;
+        const row=document.createElement('tr');
+        row.innerHTML=`<td class="px-3 py-1.5 font-bold text-[#1B2A4A]">${r.mes}</td><td class="px-2 py-1"><input type="number" data-k="pvt" value="${p}" class="w-20 rounded border border-[#D8CEBC] px-2 py-1 text-xs"/></td><td class="px-2 py-1"><input type="number" data-k="regalias" value="${rg}" class="w-20 rounded border border-[#D8CEBC] px-2 py-1 text-xs"/></td><td class="px-3 py-1.5 font-bold text-forest">${(p+rg).toLocaleString('es-MX')} pts</td><td class="px-2 py-1"><input type="text" data-k="notas" value="${(r.notas||'').replace(/"/g,'&quot;')}" class="w-32 rounded border border-[#D8CEBC] px-2 py-1 text-xs"/></td>`;
+        row.querySelectorAll('input').forEach(inp=>inp.onchange=e=>{r[e.target.dataset.k]=e.target.dataset.k==='notas'?e.target.value:(Number(e.target.value)||0);saveState();renderParis();});
+        tb.appendChild(row);
+      });
+      const tot=tp+tr_, pp=Math.min(100,Math.round(tot/tPts*100)), pv=Math.min(100,Math.round(tp/30000*100)), pr=Math.min(100,Math.round(tr_/1500*100));
+      document.getElementById('parisPtsTarget').textContent=tPts.toLocaleString('es-MX'); document.getElementById('parisPtsVal').textContent=tot.toLocaleString('es-MX'); document.getElementById('parisPtsPct').textContent=`${pp}%`; document.getElementById('parisPtsBar').style.width=`${pp}%`;
+      document.getElementById('parisPvtVal').textContent=tp.toLocaleString('es-MX'); document.getElementById('parisPvtPct').textContent=`${pv}%`; document.getElementById('parisPvtBar').style.width=`${pv}%`;
+      document.getElementById('parisRegVal').textContent=tr_.toLocaleString('es-MX'); document.getElementById('parisRegPct').textContent=`${pr}%`; document.getElementById('parisRegBar').style.width=`${pr}%`;
+    }
+    document.getElementById('btnMeta2').onclick=()=>{state.paris.goal=2;saveState();renderParis();};
+    document.getElementById('btnMeta4').onclick=()=>{state.paris.goal=4;saveState();renderParis();};
+
+    function renderEarnings() {
+      const tb=document.getElementById('earningsTableBody'); tb.innerHTML='';
+      state.earnings.forEach(r=>{
+        const tot=(Number(r.clubs)||0)+(Number(r.dif)||0)+(Number(r.regalias)||0)+(Number(r.bonos)||0);
+        const tr=document.createElement('tr');
+        tr.innerHTML=`<td class="px-2 py-1.5"><input type="text" data-k="mes" value="${r.mes}" class="w-24 rounded border border-[#E2D9C8] px-1.5 py-1 text-xs font-semibold"/></td>${['clubs','dif','regalias','bonos','pvt'].map(k=>`<td class="px-2 py-1.5"><input type="number" data-k="${k}" value="${r[k]||0}" class="w-20 rounded border border-[#E2D9C8] px-1.5 py-1 text-xs"/></td>`).join('')}<td class="px-3 py-1.5 font-extrabold text-forest">$${tot.toLocaleString('es-MX')}</td>`;
+        tr.querySelectorAll('input').forEach(inp=>inp.onchange=e=>{r[e.target.dataset.k]=e.target.dataset.k==='mes'?e.target.value:(Number(e.target.value)||0);saveState();renderEarnings();});
+        tb.appendChild(tr);
+      });
+    }
+    document.getElementById('addEarningsRowBtn').onclick=()=>{state.earnings.push({mes:'Nuevo mes',clubs:0,dif:0,regalias:0,bonos:0,pvt:0});saveState();renderEarnings();};
+
+    const MUSCLES = [
+      {id:'hombros',n:'Hombros',ex:'Press militar'},{id:'pecho',n:'Pecho',ex:'Press banca'},{id:'espalda',n:'Espalda',ex:'Remo / jalón'},
+      {id:'biceps',n:'Bíceps',ex:'Curl con barra'},{id:'triceps',n:'Tríceps',ex:'Extensión polea'},{id:'antebrazos',n:'Antebrazos',ex:'Curl muñeca'},
+      {id:'abdomen',n:'Abdomen',ex:'Crunch / plancha'},{id:'gluteos',n:'Glúteos',ex:'Hip thrust'},{id:'cuadriceps',n:'Cuádriceps',ex:'Sentadilla'},
+      {id:'isquios',n:'Isquios',ex:'Curl femoral'},{id:'gemelos',n:'Gemelos',ex:'Elevación talones'}
+    ];
+    function renderMuscles() {
+      const box=document.getElementById('muscleChecklist'); box.innerHTML='';
+      MUSCLES.forEach(m=>{
+        const done=!!state.musclesDone[m.id], col=done?'#7CC142':'#D5CCB8';
+        const el=document.getElementById('svg-'+m.id); if(el)el.setAttribute('fill',col);
+        document.querySelectorAll('.muscle-svg-'+m.id).forEach(x=>x.setAttribute('fill',col));
+        const lbl=document.createElement('label'); lbl.className=`flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer ${done?'bg-herbal/15 border-herbal':'bg-cream border-[#E8DFCE]'}`;
+        lbl.innerHTML=`<input type="checkbox" ${done?'checked':''} class="accent-forest w-4 h-4"/><div><p class="text-xs font-bold text-forest">${m.n}</p><p class="text-[10px] text-stone-500">${m.ex}</p></div>`;
+        lbl.querySelector('input').onchange=e=>{state.musclesDone[m.id]=e.target.checked;saveState();renderMuscles();};
+        box.appendChild(lbl);
+      });
+    }
+    document.getElementById('resetMusclesBtn').onclick=()=>{state.musclesDone={};saveState();renderMuscles();};
+
+    function renderAnnualCal() {
+      const grid=document.getElementById('annualCalGrid'); grid.innerHTML='';
+      NB_MONTHS.forEach((m,i)=>{
+        const b=document.createElement('button'); b.type='button';
+        b.className='p-3 rounded-2xl border border-[#E8DFCE] bg-cream hover:bg-white text-left transition shadow-sm';
+        b.innerHTML=`<span class="inline-block px-2 py-0.5 rounded-full text-white text-[10px] font-extrabold mb-1" style="background:${m.c}">${m.s}</span><div class="text-sm font-extrabold text-forest">${m.n} 2027</div><div class="text-[10px] text-stone-500">Toca para abrir</div>`;
+        b.onclick=()=>{nbMonth=i;nbDate=`2027-${String(i+1).padStart(2,'0')}-01`;renderNb2027();switchTab('libreta2027');};
+        grid.appendChild(b);
+      });
+    }
+
+    document.getElementById('exportJsonBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download='respaldo_agenda_2027_v13.json';a.click();showToast('Respaldo .json exportado');};
+    document.getElementById('importJsonInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{state=Object.assign(defaultState(),JSON.parse(ev.target.result));saveState();renderAll();showToast('Respaldo importado');}catch(err){showToast('Archivo JSON inválido');}};r.readAsText(f);};
+
+    function renderAll() {
+      document.getElementById('crmFecha').value = todayISO();
+      updateSun();
+      renderCollage();
+      renderHoyKpis();
+      renderGoalsAndMiSer();
+      renderExtSchedule();
+      renderCrmAndFunnel();
+      renderNb2027();
+      renderParis();
+      renderEarnings();
+      renderMuscles();
+      renderAnnualCal();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
